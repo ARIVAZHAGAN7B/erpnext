@@ -94,7 +94,7 @@ def make_purchase_order(
 
 		qty = (d.ordered_qty or d.received_qty) + flt(mapped_qty_by_item.get(d.name, 0))
 
-		return qty < d.stock_qty and child_filter
+		return qty < d.stock_qty and child_filter and not d.closed
 
 	def generate_field_map():
 		field_map = [
@@ -148,7 +148,7 @@ def make_request_for_quotation(source_name: str, target_doc: str | dict | Docume
 
 	def select_item(d):
 		qty = d.ordered_qty or d.received_qty
-		return qty < d.stock_qty
+		return qty < d.stock_qty and not d.closed
 
 	doclist = get_mapped_doc(
 		"Material Request",
@@ -195,6 +195,8 @@ def get_item_default_suppliers(source_name: str, filtered_children: str | list |
 
 	items = []
 	for item in material_request.items:
+		if item.closed:
+			continue
 		if filtered_children and item.name not in filtered_children:
 			continue
 
@@ -321,6 +323,7 @@ def make_supplier_quotation(source_name: str, target_doc: str | dict | Document 
 					"parent": "material_request",
 					"sales_order": "sales_order",
 				},
+				"condition": lambda doc: not doc.closed,
 			},
 		},
 		target_doc,
@@ -426,7 +429,8 @@ def make_stock_entry(source_name: str, target_doc: str | dict | Document | None 
 				"field_no_map": ["expense_account"],
 				"postprocess": update_item,
 				"condition": lambda doc: (
-					flt(doc.ordered_qty, doc.precision("ordered_qty"))
+					not doc.closed
+					and flt(doc.ordered_qty, doc.precision("ordered_qty"))
 					< flt(doc.stock_qty, doc.precision("ordered_qty"))
 				),
 			},
@@ -464,7 +468,8 @@ def create_pick_list(source_name: str, target_doc: str | dict | Document | None 
 				},
 				"postprocess": update_item,
 				"condition": lambda doc: (
-					flt(doc.picked_qty, doc.precision("picked_qty"))
+					not doc.closed
+					and flt(doc.picked_qty, doc.precision("picked_qty"))
 					< flt(doc.stock_qty, doc.precision("stock_qty"))
 				),
 			},

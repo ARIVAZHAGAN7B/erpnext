@@ -176,6 +176,7 @@ def get_linked_material_requests(items: str | list):
 			)
 			.where(mr.name.isin(permitted_material_requests))
 			.where(mr_item.item_code == item)
+			.where(mr_item.closed == 0)
 			.where(mr.material_request_type == "Purchase")
 			.where(mr.per_ordered < 99.99)
 			.where(mr.docstatus == 1)

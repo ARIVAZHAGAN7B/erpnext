@@ -580,6 +580,7 @@ def get_material_requests_based_on_supplier(
 		["docstatus", "=", 1],
 		["status", "!=", "Stopped"],
 		["company", "=", filters.get("company")],
+		["Material Request Item", "closed", "=", 0],
 	]
 
 	if frappe.has_permission("Material Request", "read"):

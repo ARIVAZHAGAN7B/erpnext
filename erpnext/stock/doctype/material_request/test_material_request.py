@@ -53,6 +53,18 @@ class TestMaterialRequest(ERPNextTestSuite):
 		self.assertEqual(po.doctype, "Purchase Order")
 		self.assertEqual(len(po.get("items")), len(mr.get("items")))
 
+	def test_make_purchase_order_skips_closed_items(self):
+		mr = frappe.copy_doc(self.globalTestRecords["Material Request"][0]).insert()
+		mr = frappe.get_doc("Material Request", mr.name)
+		mr.submit()
+
+		mr.items[0].closed = 1
+		mr.save()
+
+		po = make_purchase_order(mr.name)
+		self.assertEqual(len(po.get("items")), len(mr.get("items")) - 1)
+		self.assertNotIn(mr.items[0].name, [item.material_request_item for item in po.get("items")])
+
 	def test_make_request_for_quotation_skips_ordered_items(self):
 		mr = frappe.copy_doc(self.globalTestRecords["Material Request"][0]).insert()
 		mr = frappe.get_doc("Material Request", mr.name)

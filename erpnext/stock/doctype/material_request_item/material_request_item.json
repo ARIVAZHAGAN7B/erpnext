@@ -66,6 +66,7 @@
   "column_break_fdjh",
   "reorder_level",
   "reorder_qty",
+  "closed",
   "section_break_46",
   "page_break"
  ],
@@ -514,6 +515,16 @@
    "fieldtype": "Float",
    "label": "Reorder Qty",
    "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "default": "0",
+   "fieldname": "closed",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Closed",
+   "no_copy": 1,
+   "print_hide": 1
   },
   {
    "description": "If the reorder check is set at the Group warehouse level, the available quantity becomes the sum of the projected quantities of all its child warehouses.",
